@@ -1,0 +1,138 @@
+"""
+Module: plot_canal_profiles.py
+Purpose: Plot cross-sectional riverbed profiles from 4-sensor laser scanning data
+using two-end floodplain linear detrending to remove sensor mounting offsets
+and lateral table tilt.
+"""
+
+import os
+import matplotlib
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+
+def plot_canal_profiles(
+    data_path,
+    save_path=None,
+    k_edge=6,
+    channel_width_cm=None,
+    sensor_spacing_cm=35.0,
+    chronological=True,
+):
+    """
+    Read a 4-sensor laser scanning file and plot all cross-sectional bed profiles
+    together using two-end floodplain detrending (300 DPI, Times New Roman).
+
+    Parameters
+    ----------
+    data_path : str
+        Path to the laser scanning .txt file (e.g., 'Data_Scanning_2.txt').
+    save_path : str, optional
+        File path to save the output figure (e.g., './figures/scan_profiles.png').
+        If None, the figure is displayed without saving.
+    k_edge : int, default=6
+        Number of points at each flat floodplain edge used to compute the median
+        baseline datum.
+    channel_width_cm : float, optional
+        Total lateral traverse width in cm (e.g., 50.0). If None, plots normalized
+        lateral position Y/B in [0, 1].
+    sensor_spacing_cm : float, default=35.0
+        Longitudinal distance between adjacent sensors in cm.
+    chronological : bool, default=True
+        If True, reverses descending log order so the scan runs from start
+        timestamp to end timestamp.
+
+    Returns
+    -------
+    pd.DataFrame
+        Processed DataFrame containing lateral coordinates and detrended bed
+        elevations Z (mm) for all 4 profiles.
+    """
+    if not os.path.exists(data_path):
+        raise FileNotFoundError(f"Data file not found: {data_path}")
+
+    plt.rcParams["font.family"] = "serif"
+    plt.rcParams["font.serif"] = ["Times New Roman", "DejaVu Serif"]
+    plt.rcParams["mathtext.fontset"] = "stix"
+    plt.rcParams["axes.linewidth"] = 1.0
+
+    df = pd.read_csv(data_path, sep="\t", comment="#")
+    if chronological:
+        df = df.iloc[::-1].reset_index(drop=True)
+
+    n_pts = len(df)
+    if n_pts < 2 * k_edge:
+        raise ValueError(f"Not enough data points ({n_pts}) for k_edge={k_edge}.")
+
+    s = np.linspace(0.0, 1.0, n_pts)
+    if channel_width_cm is not None:
+        x_vals = s * channel_width_cm
+        x_label = "Lateral Position Across Canal $Y$ (cm)"
+    else:
+        x_vals = s
+        x_label = "Normalized Lateral Position Across Canal $Y / B$ (-)"
+
+    sensor_cols = [
+        ("Location_1_mm", "#1976D2"),
+        ("Location_2_mm", "#388E3C"),
+        ("Location_3_mm", "#F57C00"),
+        ("Location_4_mm", "#D32F2F"),
+    ]
+
+    result_df = pd.DataFrame({
+        "Date": df["Date"],
+        "Time": df["Time"],
+        "Y_norm": s,
+    })
+    if channel_width_cm is not None:
+        result_df["Y_cm"] = x_vals
+
+    fig, ax = plt.subplots(figsize=(8.5, 5.0))
+
+    for idx, (col, color) in enumerate(sensor_cols):
+        if col not in df.columns:
+            continue
+        h = df[col].to_numpy(dtype=float)
+        h_left = np.median(h[:k_edge])
+        h_right = np.median(h[-k_edge:])
+        h_baseline = h_left + s * (h_right - h_left)
+
+        # Invert sign so scour/channel bed is negative and deposition/bars are positive
+        z_detrended = -(h - h_baseline)
+        result_df[f"Z_{idx + 1}_mm"] = z_detrended
+
+        x_pos_cm = idx * sensor_spacing_cm
+        label = f"Profile {idx + 1} ($x = {x_pos_cm:.0f}$ cm)"
+        ax.plot(x_vals, z_detrended, label=label, color=color, linewidth=1.8, alpha=0.9)
+
+    ax.axhline(
+        0.0,
+        color="gray",
+        linestyle="--",
+        linewidth=1.0,
+        alpha=0.75,
+        label="Floodplain Datum ($Z = 0$ mm)",
+    )
+
+    fname = os.path.basename(data_path)
+    ax.set_title(f"Cross-Sectional Bed Profiles — {fname}", fontsize=12, fontweight="bold")
+    ax.set_xlabel(x_label, fontsize=11)
+    ax.set_ylabel("Detrended Bed Elevation $Z$ (mm)", fontsize=11)
+    ax.grid(True, linestyle=":", alpha=0.6)
+    ax.legend(frameon=True, fontsize=9.5, loc="lower left")
+    plt.tight_layout()
+
+    if save_path:
+        out_dir = os.path.dirname(save_path)
+        if out_dir:
+            os.makedirs(out_dir, exist_ok=True)
+        plt.savefig(save_path, dpi=300, bbox_inches="tight")
+        print(f"Saved 300 DPI profile plot to: {save_path}")
+
+    if matplotlib.get_backend().lower() != "agg":
+        plt.show()
+    else:
+        plt.close(fig)
+
+    return result_df
