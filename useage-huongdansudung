@@ -1,0 +1,44 @@
+# Hướng dẫn Sử dụng
+
+# 1. Chạy từ Script Python (`.py`)
+```python
+from src.plot_canal_profiles import plot_canal_profiles
+
+## Cách 1: Vẽ mặt cắt với tọa độ ngang chuẩn hóa Y/B (từ 0 đến 1) và xuất ảnh 300 DPI
+df_profiles = plot_canal_profiles(
+    data_path="data/Data_Scanning_2.txt",
+    save_path="figures/Data_Scanning_2_profiles.png",
+    k_edge=6,
+    sensor_spacing_cm=35.0,
+)
+
+## Cách 2: Vẽ mặt cắt theo kích thước vật lý thực tế (ví dụ bề rộng lòng dẫn B = 50 cm)
+df_profiles_cm = plot_canal_profiles(
+    data_path="data/Data_Scanning_2.txt",
+    save_path="figures/Data_Scanning_2_profiles_cm.png",
+    channel_width_cm=50.0,
+)
+
+# 2. Chạy trên Jupyter Notebook (.ipynb)
+
+import os
+import sys
+
+# Thêm thư mục gốc của dự án vào sys.path nếu notebook nằm trong thư mục con (vd: notebooks/)
+project_root = os.path.abspath("..") if os.path.basename(os.getcwd()) == "notebooks" else os.getcwd()
+if project_root not in sys.path:
+    sys.path.append(project_root)
+
+%matplotlib inline
+from src.plot_canal_profiles import plot_canal_profiles
+
+# Vẽ và hiển thị trực tiếp 4 mặt cắt ngang trong cell kết quả
+df_profiles = plot_canal_profiles(
+    data_path=os.path.join(project_root, "data", "Data_Scanning_2.txt"),
+    save_path=os.path.join(project_root, "figures", "Data_Scanning_2_profiles.png"),
+    k_edge=6,
+    channel_width_cm=50.0,  # Bỏ qua hoặc để None nếu muốn dùng trục chuẩn hóa Y/B
+)
+
+# Xem nhanh bảng số liệu địa hình Z (mm) sau khi đã khử nghiêng
+df_profiles.head()
