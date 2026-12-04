@@ -20,8 +20,10 @@ stream-table-morphology/
 ├── src/
 │   ├── __init__.py
 │   └── plot_canal_profiles.py # Module xử lý và vẽ mặt cắt ngang lòng dẫn
+├── notebooks/
+│   └── analysis.ipynb         # Jupyter Notebook phân tích và trực quan hóa dữ liệu
 └── examples/
-    └── run_example.py         # Ví dụ minh họa cách chạy hàm
+    └── run_example.py         # Ví dụ minh họa chạy bằng script Python
 ```
 # In English
 # Stream Table Canal Morphology — Laser Profile Analysis
