@@ -1,0 +1,16 @@
+from src.plot_canal_profiles import plot_canal_profiles
+
+# Plot normalized cross-sections (Y/B from 0 to 1) and export at 300 DPI
+df_profiles = plot_canal_profiles(
+    data_path="data/Data_Scanning_2.txt",
+    save_path="figures/Data_Scanning_2_profiles.png",
+    k_edge=6,
+    sensor_spacing_cm=35.0,
+)
+
+# Or plot with physical lateral coordinates in cm
+df_profiles_cm = plot_canal_profiles(
+    data_path="data/Data_Scanning_2.txt",
+    save_path="figures/Data_Scanning_2_profiles_cm.png",
+    channel_width_cm=50.0,
+)
