@@ -13,12 +13,12 @@ Because each sensor has a distinct mounting height/reference offset and the stre
    $$Z_k(s) = -\big(H_k(s) - H_{k,\text{baseline}}(s)\big)$$
 
 ## Installation
-```bash
 git clone [https://github.com/](https://github.com/)<your-username>/stream-table-morphology.git
 cd stream-table-morphology
 pip install -r requirements.txt
-# Phân tích Hình thái Lòng dẫn Sa bàn — Xử lý Số liệu Quét Laser
 
+# In Vietnamese
+# Phân tích Hình thái Lòng dẫn Sa bàn — Xử lý Số liệu Quét Laser
 Bộ công cụ Python phục vụ xử lý, hiệu chỉnh và trực quan hóa mặt cắt ngang địa hình đáy từ dữ liệu quét khoảng cách laser 4 cảm biến trong thí nghiệm mô hình vật lý sa bàn hình thái (*Phòng Thí nghiệm Thủy lực, Trường Đại học Thủy lợi*).
 
 ## Tổng quan
